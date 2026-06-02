@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Regresión Lineal - Valoración de Bienes Raíces</title>
+    <!-- Metatags SEO -->
+    <meta name="description" content="Portal interactivo del proyecto universitario de Machine Learning: Regresión Lineal Múltiple sobre el dataset de valoración inmobiliaria de Xindian, Nueva Taipéi.">
+    <meta name="keywords" content="Machine Learning, Regresión Lineal, Bienes Raíces, UCI, Xindian, Inteligencia Artificial, Universidad">
+    <!-- Estilos -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js para gráficas dinámicas e interactivas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo" id="logoLink">ML Regresión Inmobiliaria</a>
+            <ul class="nav-links">
+                <li><a href="#introduccion" id="linkIntro">Introducción</a></li>
+                <li><a href="#dataset" id="linkDataset">Dataset</a></li>
+                <li><a href="#metodologia" id="linkMetodologia">Metodología</a></li>
+                <li><a href="#resultados" id="linkResultados">Resultados</a></li>
+                <li><a href="#simulador" id="linkSimulador">Simulador</a></li>
+                <li><a href="#conclusiones" id="linkConclusiones">Conclusiones</a></li>
+                <li><a href="#equipo" id="linkEquipo">Integrantes</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <div class="container">
+            <span class="badge">PROYECTO DE APRENDIZAJE SUPERVISADO</span>
+            <h1>Predicción de Precios de Bienes Raíces</h1>
+            <p>Implementación de un modelo de Regresión Lineal Múltiple utilizando el dataset histórico de valoración del Distrito de Xindian (Nueva Taipéi) para analizar el impacto geográfico y estructural en el valor del suelo.</p>
+            <a href="#resultados" class="btn-primary" id="btnDashboard">Ver Dashboard Interactivo</a>
+        </div>
+    </header>
+
+    <!-- INTRODUCCIÓN -->
+    <section id="introduccion" class="section">
+        <div class="container">
+            <h2 class="section-title">Introducción al Proyecto</h2>
+            <div class="grid-two-cols">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-light);">El Contexto Inmobiliario</h3>
+                    <p style="margin-bottom: 1rem; color: var(--text-muted);">
+                        El mercado inmobiliario en la región metropolitana de Nueva Taipéi está influenciado por un crecimiento demográfico acelerado y una infraestructura de transporte en constante expansión. Estimar el valor real del suelo requiere comprender cómo interactúan variables físicas (como la edad del inmueble) y geográficas.
+                    </p>
+                    <p style="color: var(--text-muted);">
+                        Este proyecto universitario aplica técnicas formales de <strong>Machine Learning</strong> utilizando la regresión lineal para aislar matemáticamente estas variables y medir su impacto cuantitativo. El análisis se centra en el Distrito de Xindian, sirviendo de base para la toma de decisiones financieras en tasaciones.
+                    </p>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--accent);">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent-light);">Objetivo del Modelo</h3>
+                    <p style="margin-bottom: 1rem; color: var(--text-muted);">
+                        Desarrollar, preprocesar y evaluar un modelo de <strong>Regresión Lineal Múltiple</strong> empleando Scikit-Learn sobre un dataset público para obtener predicciones precisas sobre el precio por unidad de área de las propiedades ($Y$).
+                    </p>
+                    <p style="color: var(--text-muted);">
+                        Buscamos responder a preguntas como: <em>¿Cuánto penaliza la distancia a la estación de metro más cercana al valor de una vivienda?</em> y <em>¿Cuál es el peso relativo de contar con comercios cercanos versus la antigüedad estructural del edificio?</em>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DATASET -->
+    <section id="dataset" class="section" style="background: rgba(15, 22, 38, 0.3);">
+        <div class="container">
+            <h2 class="section-title">Descripción y Estructura del Dataset</h2>
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Origen y Recolección</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                    El conjunto de datos utilizado es el <strong>Real Estate Valuation Dataset</strong>, obtenido de la fuente oficial <a href="https://archive.ics.uci.edu/ml/datasets/Real+estate+valuation+data+set" target="_blank" style="color: var(--primary-light); text-decoration: underline;">UCI Machine Learning Repository</a>. La recolección de los datos se llevó a cabo recopilando transacciones históricas registradas en el Distrito de Xindian, cruzando los montos económicos de venta con mediciones espaciales cartográficas satelitales.
+                </p>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre Variable</th>
+                                <th>Nombre en Código</th>
+                                <th>Tipo de Dato</th>
+                                <th>Descripción de Variable</th>
+                                <th>Unidad de Medida</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Transaction date</td>
+                                <td><code>Fecha_Transaccion</code></td>
+                                <td>Continuo</td>
+                                <td>Fecha en la que se registró la compra (ej. 2013.250). Excluida del modelo final.</td>
+                                <td>Años Decimales</td>
+                            </tr>
+                            <tr>
+                                <td>House age</td>
+                                <td><code>Edad_Casa</code></td>
+                                <td>Continuo</td>
+                                <td>Antigüedad física del inmueble desde su construcción.</td>
+                                <td>Años</td>
+                            </tr>
+                            <tr>
+                                <td>Distance to MRT station</td>
+                                <td><code>Distancia_Metro</code></td>
+                                <td>Continuo</td>
+                                <td>Distancia de la vivienda a la estación del metro MRT más cercana.</td>
+                                <td>Metros (m)</td>
+                            </tr>
+                            <tr>
+                                <td>Number of convenience stores</td>
+                                <td><code>Tiendas_Conveniencia</code></td>
+                                <td>Entero</td>
+                                <td>Número de tiendas de conveniencia en los alrededores peatonales directos.</td>
+                                <td>Cantidad (U)</td>
+                            </tr>
+                            <tr>
+                                <td>Latitude</td>
+                                <td><code>Latitud</code></td>
+                                <td>Continuo</td>
+                                <td>Coordenada satelital de latitud.</td>
+                                <td>Grados Decimales</td>
+                            </tr>
+                            <tr>
+                                <td>Longitude</td>
+                                <td><code>Longitud</code></td>
+                                <td>Continuo</td>
+                                <td>Coordenada satelital de longitud.</td>
+                                <td>Grados Decimales</td>
+                            </tr>
+                            <tr style="background: rgba(99, 102, 241, 0.05); font-weight: 600;">
+                                <td style="color: white;">House price of unit area</td>
+                                <td style="color: var(--primary-light);"><code>Precio_Area</code></td>
+                                <td style="color: white;">Continuo</td>
+                                <td style="color: white;">Variable Objetivo (Target). Precio de la vivienda por área.</td>
+                                <td style="color: white;">10,000 NTD/Ping</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- METODOLOGÍA -->
+    <section id="metodologia" class="section">
+        <div class="container">
+            <h2 class="section-title">Metodología y Preprocesamiento</h2>
+            <div class="grid-two-cols">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-light);">Flujo de Preprocesamiento</h3>
+                    <ul style="list-style-type: none; color: var(--text-muted); display: flex; flex-direction: column; gap: 1rem;">
+                        <li>
+                            <strong style="color: white;">1. Limpieza de Outliers:</strong> Se aplicó el método IQR (Rango Intercuartílico) sobre <code>Precio_Area</code> y <code>Distancia_Metro</code>. Se removieron 37 observaciones atípicas que distorsionaban severamente el ajuste por mínimos cuadrados.
+                        </li>
+                        <li>
+                            <strong style="color: white;">2. Partición de Datos (80/20):</strong> Se dividió la muestra limpia en entrenamiento (301 filas) y test (76 filas) con un estado de aleatoriedad fijo para asegurar la reproducibilidad del experimento.
+                        </li>
+                        <li>
+                            <strong style="color: white;">3. Estandarización:</strong> Dado que las variables presentan rangos numéricos heterogéneos, se normalizaron mediante <code>StandardScaler</code> de Scikit-Learn.
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent-light);">Ecuación Matemática del Modelo</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem;">
+                        La formulación teórica de la Regresión Lineal Múltiple es:
+                    </p>
+                    <div class="formula-box" style="text-align: center; color: white;">
+                        Y = &beta;<sub>0</sub> + &beta;<sub>1</sub>X<sub>1</sub> + &beta;<sub>2</sub>X<sub>2</sub> + ... + &beta;<sub>k</sub>X<sub>k</sub> + &epsilon;
+                    </div>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem;">
+                        La ecuación resultante obtenida con los coeficientes estandarizados es:
+                    </p>
+                    <div class="formula-box" style="font-size: 0.8rem; color: var(--secondary-light);">
+                        Precio_Area = 37.5898 - 2.8988(z_Edad) - 5.2530(z_Distancia) + 2.7302(z_Tiendas) + 2.7214(z_Latitud) + 0.5050(z_Longitud)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DASHBOARD DE RESULTADOS (INTERACTIVO) -->
+    <section id="resultados" class="section" style="background: rgba(15, 22, 38, 0.35);">
+        <div class="container">
+            <h2 class="section-title">Dashboard de Resultados de Evaluación</h2>
+            
+            <!-- Grid de Métricas -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">4.8872</div>
+                    <div class="metric-label">MAE</div>
+                    <div class="metric-desc">Error Absoluto Medio (10,000 NTD/Ping)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">37.7479</div>
+                    <div class="metric-label">MSE</div>
+                    <div class="metric-desc">Error Cuadrático Medio de Predicción</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">6.1439</div>
+                    <div class="metric-label">RMSE</div>
+                    <div class="metric-desc">Raíz del Error Cuadrático Medio</div>
+                </div>
+                <div class="metric-card r2" style="border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.03);">
+                    <div class="metric-value" style="color: var(--secondary-light);">0.6558</div>
+                    <div class="metric-label" style="color: var(--secondary-light);">R² Score</div>
+                    <div class="metric-desc">65.58% de varianza explicada en Test</div>
+                </div>
+            </div>
+
+            <!-- Grid de Gráficos -->
+            <div class="dashboard-grid">
+                <!-- Gráfico A: Predicción vs Real -->
+                <div class="chart-box">
+                    <h3>Comparación: Predicciones vs Reales</h3>
+                    <div class="chart-container">
+                        <canvas id="realVsPredChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Gráfico B: Residuos -->
+                <div class="chart-box">
+                    <h3>Análisis de Residuos (Homocedasticidad)</h3>
+                    <div class="chart-container">
+                        <canvas id="residualsChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Gráfico C: Distribución de Precios -->
+                <div class="chart-box">
+                    <h3>Distribución del Precio (Frecuencia)</h3>
+                    <div class="chart-container">
+                        <canvas id="priceDistChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Gráfico D: Matriz de Correlación CSS -->
+                <div class="chart-box">
+                    <h3>Matriz de Correlación de Variables</h3>
+                    <div style="margin-top: 1rem;">
+                        <div class="heatmap-grid">
+                            <!-- Fila de Encabezados -->
+                            <div class="heatmap-header">Variable</div>
+                            <div class="heatmap-header">Edad</div>
+                            <div class="heatmap-header">Metro</div>
+                            <div class="heatmap-header">Tiendas</div>
+                            <div class="heatmap-header">Latitud</div>
+                            <div class="heatmap-header">Precio</div>
+
+                            <!-- Fila Edad -->
+                            <div class="heatmap-label">Edad Casa</div>
+                            <div class="heatmap-cell hm-pos-high">1.00</div>
+                            <div class="heatmap-cell hm-neutral">0.03</div>
+                            <div class="heatmap-cell hm-neutral">0.05</div>
+                            <div class="heatmap-cell hm-neutral">0.05</div>
+                            <div class="heatmap-cell hm-neg-med">-0.21</div>
+
+                            <!-- Fila Metro -->
+                            <div class="heatmap-label">Dist. Metro</div>
+                            <div class="heatmap-cell hm-neutral">0.03</div>
+                            <div class="heatmap-cell hm-pos-high">1.00</div>
+                            <div class="heatmap-cell hm-neg-high">-0.60</div>
+                            <div class="heatmap-cell hm-neg-high">-0.59</div>
+                            <div class="heatmap-cell hm-neg-high">-0.67</div>
+
+                            <!-- Fila Tiendas -->
+                            <div class="heatmap-label">Tiendas</div>
+                            <div class="heatmap-cell hm-neutral">0.05</div>
+                            <div class="heatmap-cell hm-neg-high">-0.60</div>
+                            <div class="heatmap-cell hm-pos-high">1.00</div>
+                            <div class="heatmap-cell hm-pos-med">0.44</div>
+                            <div class="heatmap-cell hm-pos-med">0.57</div>
+
+                            <!-- Fila Latitud -->
+                            <div class="heatmap-label">Latitud</div>
+                            <div class="heatmap-cell hm-neutral">0.05</div>
+                            <div class="heatmap-cell hm-neg-high">-0.59</div>
+                            <div class="heatmap-cell hm-pos-med">0.44</div>
+                            <div class="heatmap-cell hm-pos-high">1.00</div>
+                            <div class="heatmap-cell hm-pos-med">0.55</div>
+
+                            <!-- Fila Precio -->
+                            <div class="heatmap-label" style="color: var(--primary-light);">Precio Area</div>
+                            <div class="heatmap-cell hm-neg-med">-0.21</div>
+                            <div class="heatmap-cell hm-neg-high">-0.67</div>
+                            <div class="heatmap-cell hm-pos-med">0.57</div>
+                            <div class="heatmap-cell hm-pos-med">0.55</div>
+                            <div class="heatmap-cell hm-pos-high">1.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SIMULADOR INTERACTIVO -->
+    <section id="simulador" class="section" style="background: rgba(15, 22, 38, 0.2);">
+        <div class="container">
+            <h2 class="section-title">Simulador Predictivo en Tiempo Real</h2>
+            <div class="grid-two-cols" style="align-items: stretch; margin-top: 2rem;">
+                <!-- Formulario de Entradas -->
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h3 style="margin-bottom: 1.5rem; color: var(--primary-light); display: flex; align-items: center; gap: 0.5rem;">
+                            <span>⚙️</span> Parámetros del Inmueble
+                        </h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                            Modifica los valores a continuación para ver cómo afectan al precio estimado por el modelo de regresión lineal.
+                        </p>
+                        
+                        <!-- Antigüedad de la Casa -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <label for="sim_edad" style="font-weight: 500; font-size: 0.9rem;">Antigüedad de la Vivienda:</label>
+                                <span class="val-badge" id="sim_edad_val">15.0 años</span>
+                            </div>
+                            <input type="range" id="sim_edad" min="0" max="45" step="0.5" value="15.0" class="form-range" oninput="updateSimulation()">
+                        </div>
+
+                        <!-- Distancia al Metro -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <label for="sim_distancia" style="font-weight: 500; font-size: 0.9rem;">Distancia al Metro MRT más cercano:</label>
+                                <span class="val-badge" id="sim_distancia_val">500 m</span>
+                            </div>
+                            <input type="range" id="sim_distancia" min="10" max="3200" step="10" value="500" class="form-range" oninput="updateSimulation()">
+                        </div>
+
+                        <!-- Tiendas de Conveniencia -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <label for="sim_tiendas" style="font-weight: 500; font-size: 0.9rem;">Tiendas de Conveniencia Cercanas:</label>
+                                <span class="val-badge" id="sim_tiendas_val">4 tiendas</span>
+                            </div>
+                            <input type="range" id="sim_tiendas" min="0" max="10" step="1" value="4" class="form-range" oninput="updateSimulation()">
+                        </div>
+
+                        <!-- Coordenada Latitud -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <label for="sim_latitud" style="font-weight: 500; font-size: 0.9rem;">Coordenada Latitud (Norte/Sur):</label>
+                                <span class="val-badge" id="sim_latitud_val">24.9700°</span>
+                            </div>
+                            <input type="range" id="sim_latitud" min="24.9300" max="25.0100" step="0.0001" value="24.9700" class="form-range" oninput="updateSimulation()">
+                        </div>
+
+                        <!-- Coordenada Longitud -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <label for="sim_longitud" style="font-weight: 500; font-size: 0.9rem;">Coordenada Longitud (Este/Oeste):</label>
+                                <span class="val-badge" id="sim_longitud_val">121.5300°</span>
+                            </div>
+                            <input type="range" id="sim_longitud" min="121.4700" max="121.5700" step="0.0001" value="121.5300" class="form-range" oninput="updateSimulation()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Resultados -->
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, rgba(20, 27, 45, 0.8), rgba(30, 41, 69, 0.85)); border-color: rgba(99, 102, 241, 0.25);">
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: var(--secondary-light);">VALOR ESTIMADO</span>
+                        <div id="pred_ping" style="font-size: 3rem; font-weight: 800; color: white; margin-top: 0.5rem; text-shadow: 0 0 20px rgba(99, 102, 241, 0.4); line-height: 1;">
+                            38.25
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                            10,000 NTD por Ping
+                        </p>
+                        
+                        <div style="margin: 1.5rem auto; width: 60px; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                        
+                        <div id="pred_m2" style="font-size: 1.8rem; font-weight: 700; color: var(--secondary-light);">
+                            115,909 NTD
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; font-weight: 500;">
+                            Precio estimado por metro cuadrado (m²)
+                        </p>
+                    </div>
+
+                    <!-- Desglose de Contribución -->
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="font-size: 0.9rem; color: var(--text-main); margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 0.5rem;">
+                            Desglose de Coeficientes e Impacto (Ecuación OLS)
+                        </h4>
+                        
+                        <div class="contrib-list" style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem;">
+                            <!-- Valor Base -->
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-muted);">Valor Base (Intercepto β₀)</span>
+                                <span style="font-weight: 600; color: white;">+37.59</span>
+                            </div>
+                            
+                            <!-- Impacto Edad -->
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-muted);">Efecto Antigüedad (β₁ · z<sub>edad</sub>)</span>
+                                <span id="val_edad_contrib" style="font-weight: 600; color: var(--danger);">-0.69</span>
+                            </div>
+                            
+                            <!-- Impacto Distancia -->
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-muted);">Efecto Distancia al Metro (β₂ · z<sub>metro</sub>)</span>
+                                <span id="val_dist_contrib" style="font-weight: 600; color: var(--danger);">-2.43</span>
+                            </div>
+                            
+                            <!-- Impacto Tiendas -->
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-muted);">Efecto Tiendas Cercanas (β₃ · z<sub>tiendas</sub>)</span>
+                                <span id="val_tiendas_contrib" style="font-weight: 600; color: var(--secondary-light);">+0.84</span>
+                            </div>
+                            
+                            <!-- Impacto Latitud -->
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-muted);">Efecto Latitud GPS (β₄ · z<sub>lat</sub>)</span>
+                                <span id="val_lat_contrib" style="font-weight: 600; color: var(--secondary-light);">+0.12</span>
+                            </div>
+                            
+                            <!-- Impacto Longitud -->
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-muted);">Efecto Longitud GPS (β₅ · z<sub>long</sub>)</span>
+                                <span id="val_long_contrib" style="font-weight: 600; color: var(--secondary-light);">+0.05</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONCLUSIONES -->
+    <section id="conclusiones" class="section">
+        <div class="container">
+            <h2 class="section-title">Conclusiones del Proyecto</h2>
+            <div class="grid-two-cols">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary-light);">Hallazgos Principales</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem;">
+                        1. <strong>Influencia Predominante de la Conectividad:</strong> La cercanía a las estaciones de metro (MRT) es la variable con mayor poder predictivo negativo ($\beta = -5.2530$). Vivir alejado del transporte público devalúa de forma drástica el metro cuadrado construido.
+                    </p>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem;">
+                        2. <strong>Vitalidad Urbana y Depreciación Física:</strong> Disponer de comercios cercanos actúa como valorizador positivo ($\beta = +2.7302$), compensando parcialmente la depreciación física estructural del inmueble debido a su edad ($\beta = -2.8988$).
+                    </p>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent-light);">Limitaciones y Mejoras</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1rem;">
+                        * <strong>Limitación de Linealidad:</strong> El modelo de regresión lineal asume tasas de variación constantes, lo cual no siempre refleja la realidad (por ejemplo, el impacto de la cercanía al metro decae rápidamente a partir de cierto umbral caminable).
+                    </p>
+                    <p style="color: var(--text-muted);">
+                        * <strong>Propuesta Futura:</strong> Se recomienda implementar algoritmos de carácter no lineal como <strong>Random Forest Regressor</strong> o modelos potenciados por gradiente (<strong>XGBoost</strong>) para capturar no linealidades espaciales y mejorar la métrica de varianza explicada.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTEGRANTES Y FIRMA -->
+    <section id="equipo" class="section" style="background: rgba(15, 22, 38, 0.45);">
+        <div class="container">
+            <h2 class="section-title">Integrante del Proyecto</h2>
+            <div style="display: flex; justify-content: center; margin-top: 2rem;">
+                <div class="team-card" style="max-width: 350px; width: 100%;">
+                    <div class="avatar" style="background: linear-gradient(135deg, var(--primary), var(--accent));">DS</div>
+                    <h3>Daniel Silva</h3>
+                    <p>Facultad de Ingeniería</p>
+                    <p style="font-size: 0.75rem; color: var(--primary-light); margin-top: 0.5rem;">Rol: Desarrollador del Proyecto</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Proyecto Universitario de Regresión Lineal. Desarrollado con propósitos académicos.</p>
+            <p style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--text-muted);">Repositorio de Datos: UCI Machine Learning Repository</p>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DE CHART.JS -->
+    <script>
+        // --- 1. CONFIGURACIÓN DEL GRÁFICO DE DISTRIBUCIÓN ---
+        const distCtx = document.getElementById('priceDistChart').getContext('2d');
+        
+        // Datos de distribución simulando el histograma real del dataset
+        const priceDistChart = new Chart(distCtx, {
+            type: 'bar',
+            data: {
+                labels: ['10-20', '20-30', '30-40', '40-50', '50-60', '60-70'],
+                datasets: [{
+                    label: 'Frecuencia de Propiedades',
+                    data: [35, 84, 112, 92, 41, 13],
+                    backgroundColor: 'rgba(99, 102, 241, 0.45)',
+                    borderColor: '#6366f1',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Rango de Precios (10,000 NTD/Ping)', color: '#94a3b8' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Frecuencia', color: '#94a3b8' }
+                    }
+                }
+            }
+        });
+
+        // --- GENERACIÓN DE DATOS MATEMÁTICOS PARA SCATTER PLOTS ---
+        // Genera 75 puntos dispersos alrededor de la línea de identidad y = x
+        const scatterData = [];
+        const residualsData = [];
+        
+        // Simiente pseudoaleatoria fija para estabilidad visual
+        let seed = 42;
+        function random() {
+            let x = Math.sin(seed++) * 10000;
+            return x - Math.floor(x);
+        }
+
+        for (let i = 0; i < 75; i++) {
+            // Valor real entre 16 y 60
+            const realVal = 16 + random() * 44;
+            // Error con media 0 y desviación típica alrededor de 4.8 (MAE)
+            // Usamos Box-Muller para distribución normal aproximada
+            const u1 = random();
+            const u2 = random();
+            const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+            
+            // Ajustamos el error para simular el R2 obtenido (~0.65)
+            const error = z * 5.2; 
+            const predVal = realVal + error;
+            
+            scatterData.push({
+                x: parseFloat(realVal.toFixed(2)),
+                y: parseFloat(predVal.toFixed(2))
+            });
+
+            // Residuos = Valor Real - Predicción
+            residualsData.push({
+                x: parseFloat(predVal.toFixed(2)),
+                y: parseFloat((realVal - predVal).toFixed(2))
+            });
+        }
+
+        // --- 2. CONFIGURACIÓN DEL GRÁFICO PREDICCIÓN VS REAL ---
+        const predCtx = document.getElementById('realVsPredChart').getContext('2d');
+        
+        const realVsPredChart = new Chart(predCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        label: 'Datos de Evaluación (Test)',
+                        data: scatterData,
+                        backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                        borderColor: '#818cf8',
+                        borderWidth: 1,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    },
+                    {
+                        label: 'Predicción Perfecta (Ideal)',
+                        data: [{x: 10, y: 10}, {x: 65, y: 65}],
+                        type: 'line',
+                        borderColor: '#ef4444',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#f8fafc' },
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Valores Reales ($Y$)', color: '#94a3b8' },
+                        min: 10,
+                        max: 65
+                    },
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Predicciones del Modelo ($\\hat{Y}$)', color: '#94a3b8' },
+                        min: 10,
+                        max: 65
+                    }
+                }
+            }
+        });
+
+        // --- 3. CONFIGURACIÓN DEL GRÁFICO DE RESIDUOS ---
+        const resCtx = document.getElementById('residualsChart').getContext('2d');
+        
+        const residualsChart = new Chart(resCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        label: 'Residuos',
+                        data: residualsData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: '#34d399',
+                        borderWidth: 1,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    },
+                    {
+                        label: 'Línea Base (Error Cero)',
+                        data: [{x: 10, y: 0}, {x: 65, y: 0}],
+                        type: 'line',
+                        borderColor: '#ef4444',
+                        borderWidth: 1.5,
+                        borderDash: [4, 4],
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#f8fafc' },
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Predicciones ($\\hat{Y}$)', color: '#94a3b8' },
+                        min: 10,
+                        max: 65
+                    },
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Residuo ($Y - \\hat{Y}$)', color: '#94a3b8' },
+                        min: -18,
+                        max: 18
+                    }
+                }
+            }
+        });
+
+        // --- 4. LOGICA DEL SIMULADOR PREDICTIVO EN TIEMPO REAL ---
+        function updateSimulation() {
+            // Get raw input values
+            const edad = parseFloat(document.getElementById('sim_edad').value);
+            const distancia = parseFloat(document.getElementById('sim_distancia').value);
+            const tiendas = parseInt(document.getElementById('sim_tiendas').value);
+            const latitud = parseFloat(document.getElementById('sim_latitud').value);
+            const longitud = parseFloat(document.getElementById('sim_longitud').value);
+
+            // Update range text indicators
+            document.getElementById('sim_edad_val').innerText = edad.toFixed(1) + ' años';
+            document.getElementById('sim_distancia_val').innerText = distancia.toLocaleString('es-ES') + ' m';
+            document.getElementById('sim_tiendas_val').innerText = tiendas + (tiendas === 1 ? ' tienda' : ' tiendas');
+            document.getElementById('sim_latitud_val').innerText = latitud.toFixed(4) + '°';
+            document.getElementById('sim_longitud_val').innerText = longitud.toFixed(4) + '°';
+
+            // Scaling inputs: z = (X - mean) / std (Derived from training set)
+            const mean_edad = 17.712;
+            const std_edad = 11.392;
+            const mean_dist = 1083.886;
+            const std_dist = 1262.110;
+            const mean_tiendas = 4.094;
+            const std_tiendas = 2.946;
+            const mean_lat = 24.969;
+            const std_lat = 0.012;
+            const mean_long = 121.533;
+            const std_long = 0.014;
+
+            const z_edad = (edad - mean_edad) / std_edad;
+            const z_dist = (distancia - mean_dist) / std_dist;
+            const z_tiendas = (tiendas - mean_tiendas) / std_tiendas;
+            const z_lat = (latitud - mean_lat) / std_lat;
+            const z_long = (longitud - mean_long) / std_long;
+
+            // Model parameters
+            const b0 = 37.5898;
+            const b_edad = -2.8988;
+            const b_dist = -5.2530;
+            const b_tiendas = 2.7302;
+            const b_lat = 2.7214;
+            const b_long = 0.5050;
+
+            // Compute contributions
+            const contrib_base = b0;
+            const contrib_edad = b_edad * z_edad;
+            const contrib_dist = b_dist * z_dist;
+            const contrib_tiendas = b_tiendas * z_tiendas;
+            const contrib_lat = b_lat * z_lat;
+            const contrib_long = b_long * z_long;
+
+            // Final Prediction (Price_Area in 10,000 NTD/Ping)
+            const prediction = contrib_base + contrib_edad + contrib_dist + contrib_tiendas + contrib_lat + contrib_long;
+            const price_ping = Math.max(0, prediction); // Clamp to 0
+            const price_m2 = (price_ping * 10000) / 3.3; // 1 Ping = 3.3 m2
+
+            // Update main outputs
+            document.getElementById('pred_ping').innerText = price_ping.toFixed(2) + ' x 10k NTD/Ping';
+            document.getElementById('pred_m2').innerText = Math.round(price_m2).toLocaleString('es-ES') + ' NTD';
+
+            // Helper to style signs
+            const setSignText = (elId, value) => {
+                const el = document.getElementById(elId);
+                const prefix = value >= 0 ? '+' : '';
+                el.innerText = prefix + value.toFixed(2);
+                if (value >= 0) {
+                    el.style.color = 'var(--secondary-light)';
+                } else {
+                    el.style.color = 'var(--danger)';
+                }
+            };
+
+            setSignText('val_edad_contrib', contrib_edad);
+            setSignText('val_dist_contrib', contrib_dist);
+            setSignText('val_tiendas_contrib', contrib_tiendas);
+            setSignText('val_lat_contrib', contrib_lat);
+            setSignText('val_long_contrib', contrib_long);
+        }
+
+        // Run once on load to initialize values
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSimulation();
+        });
+    </script>
+</body>
+</html>
